@@ -97,3 +97,54 @@ FROM deliveries
 WHERE status = 'delivered'
   AND delivery_date >= '2026-11-01'
   AND delivery_date < '2026-12-01';
+
+SELECT d.id, d.order_reference, d.description, d.amount, d.status, d.delivery_date, c.name AS courier_name
+FROM deliveries d
+INNER JOIN couriers c ON c.id = d.courier_id
+ORDER BY d.delivery_date DESC, d.id DESC;
+
+SELECT c.id, c.name, COUNT(d.id) AS delivery_count
+FROM couriers c
+LEFT JOIN deliveries d ON d.courier_id = c.id
+GROUP BY c.id, c.name
+ORDER BY delivery_count DESC, c.name;
+
+SELECT c.id, c.name
+FROM couriers c
+LEFT JOIN deliveries d ON d.courier_id = c.id
+WHERE d.id IS NULL;
+
+SELECT c.id, c.name, COALESCE(SUM(d.amount), 0) AS total_amount
+FROM couriers c
+LEFT JOIN deliveries d ON d.courier_id = c.id
+GROUP BY c.id, c.name
+ORDER BY total_amount DESC;
+
+SELECT c.id, c.name, COUNT(d.id) AS delivered_count
+FROM couriers c
+LEFT JOIN deliveries d ON d.courier_id = c.id AND d.status = 'delivered'
+GROUP BY c.id, c.name
+ORDER BY delivered_count DESC, c.name;
+
+SELECT c.id, c.name, SUM(d.amount) AS total_amount
+FROM couriers c
+INNER JOIN deliveries d ON d.courier_id = c.id
+GROUP BY c.id, c.name
+HAVING SUM(d.amount) > 5000
+ORDER BY total_amount DESC;
+
+SELECT DATE_FORMAT(delivery_date, '%Y-%m') AS month, SUM(amount) AS total_amount
+FROM deliveries
+GROUP BY DATE_FORMAT(delivery_date, '%Y-%m')
+ORDER BY total_amount DESC
+LIMIT 1;
+
+SELECT *
+FROM deliveries
+WHERE amount > (SELECT AVG(amount) FROM deliveries)
+ORDER BY amount DESC;
+
+SELECT
+    SUM(CASE WHEN delivery_date >= '2026-10-01' AND delivery_date < '2026-11-01' THEN amount ELSE 0 END) AS total_october,
+    SUM(CASE WHEN delivery_date >= '2026-11-01' AND delivery_date < '2026-12-01' THEN amount ELSE 0 END) AS total_november
+FROM deliveries;
