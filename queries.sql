@@ -58,3 +58,42 @@ SELECT *
 FROM deliveries
 ORDER BY id DESC
 LIMIT 10;
+
+SELECT SUM(amount) AS total_amount
+FROM deliveries;
+
+SELECT SUM(amount) AS total_delivered
+FROM deliveries
+WHERE status = 'delivered';
+
+SELECT SUM(amount) AS total_pending
+FROM deliveries
+WHERE status = 'pending';
+
+SELECT COUNT(*) AS total_deliveries
+FROM deliveries;
+
+SELECT AVG(amount) AS average_amount
+FROM deliveries;
+
+SELECT *
+FROM deliveries
+ORDER BY amount DESC
+LIMIT 1;
+
+SELECT *
+FROM deliveries
+ORDER BY amount ASC
+LIMIT 1;
+
+SELECT SUM(amount) AS total_delivered_november
+FROM deliveries
+WHERE status = 'delivered'
+  AND delivery_date >= '2026-11-01'
+  AND delivery_date < '2026-12-01';
+
+SELECT COUNT(*) AS delivered_count_november
+FROM deliveries
+WHERE status = 'delivered'
+  AND delivery_date >= '2026-11-01'
+  AND delivery_date < '2026-12-01';
